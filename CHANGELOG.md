@@ -3,3 +3,16 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-22
+
+The first release: the smallest working service on [slimfony/core](https://github.com/slimfony/core) 2.0.1.
+
+### Added
+- One example route (`GET /hello/{name}`), `/healthz`, `/readyz` and a token-protected Prometheus `/metrics`, with JSON logs and problem+json errors.
+- A hardened production image (PHP 8.6 on FrankenPHP 1.14.2, non-root, read-only file system, the container compiled at build time) and a `compose.yaml` that starts it with one command.
+- PHPStan at level max, php-cs-fixer (PER-CS 3.0), strict PHPUnit with an HTTP smoke test and an architecture test, CI and Dependabot.
+- `scripts/rename.php` to make the template your own, and a README that shows how to add a route, authentication and a database.
+
+[Unreleased]: https://github.com/slimfony/starter-template/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/slimfony/starter-template/releases/tag/v1.0.0
