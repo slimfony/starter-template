@@ -1,0 +1,58 @@
+{
+	admin off
+	http_port 8080
+	# plain HTTP inside the container: TLS ends at the ingress or load balancer in front of it
+	auto_https off
+	# on shutdown (a deploy, SIGTERM) the requests in flight get 30 s to finish
+	grace_period 30s
+
+	servers {
+		timeouts {
+			read_header 5s
+			read_body 30s
+			write 60s
+			idle 2m
+		}
+		max_header_size 16KB
+	}
+
+	# warnings and errors only: the application writes its own structured JSON log (request id, route, outcome)
+	log {
+		output stdout
+		format json
+		level WARN
+	}
+
+	frankenphp {
+		# PHP threads and how many of them run the worker script (sizing: see the core's guide/sizing.md)
+		num_threads {$PHP_THREADS:8}
+		# overloaded: a request that waits longer than this for a free PHP thread is answered at once instead of queueing
+		max_wait_time 5s
+		worker {
+			file /app/public/index.php
+			num {$PHP_WORKERS:4}
+			env MAX_REQUESTS {$MAX_REQUESTS:10000}
+		}
+	}
+}
+
+:8080 {
+	# zstd, Brotli or gzip, whichever the client accepts
+	encode zstd br gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+	}
+
+	# the first limit on the request body (BodySizeLimitMiddleware is the second)
+	request_body {
+		max_size 1MB
+	}
+
+	root * /app/public
+	php_server
+}

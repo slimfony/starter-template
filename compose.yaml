@@ -1,0 +1,39 @@
+name: starter-template
+
+# Optional, only while building the image: a GitHub token for composer downloads (see the Dockerfile).
+secrets:
+  composer_auth:
+    environment: COMPOSER_AUTH
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+      secrets:
+        - composer_auth
+    image: slimfony/starter-template:dev
+    restart: unless-stopped
+    ports: # this machine only
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # a fake token for local use only: set your own in .env (see .env.example) and never use this one anywhere else
+      METRICS_TOKEN: ${METRICS_TOKEN:-dev-only-metrics-token-change-me}
+    read_only: true
+    tmpfs: # the only writable places: Caddy's data and config, and /tmp
+      - /tmp
+      - /data:uid=10001,gid=10001
+      - /config:uid=10001,gid=10001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/readyz >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    mem_limit: 256m
+    pids_limit: 128

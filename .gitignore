@@ -1,0 +1,10 @@
+/vendor/
+/var/
+/.env
+/.phpunit.cache/
+/.phpstan.cache/
+/.php-cs-fixer.cache
+/.idea/
+/.vscode/
+/PLAN.md
+/docs/

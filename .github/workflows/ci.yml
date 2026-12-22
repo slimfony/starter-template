@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.6'
+          extensions: apcu, mbstring
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit
+      - run: composer ci # composer validate --strict, phpunit, phpstan, php-cs-fixer
+
+  # The production image, started as compose starts it, answering on its real port.
+  image:
+    runs-on: ubuntu-latest
+    env:
+      APP_PORT: '8080'
+      METRICS_TOKEN: ci-metrics-token-0123456789
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 180
+        env:
+          # the image build downloads packages from GitHub: with the job's token the anonymous limit does not apply
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+      - name: Smoke test
+        run: |
+          set -eux
+          base=http://127.0.0.1:8080
+          test "$(curl -fsS $base/healthz)" = ok
+          test "$(curl -fsS $base/readyz)" = '{"status":"ok"}'
+          test "$(curl -fsS $base/hello/world)" = '{"message":"hello world"}'
+          test "$(curl -s -o /dev/null -w '%{http_code}' $base/nope)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' $base/metrics)" = 401
+          curl -fsS -H "Authorization: Bearer $METRICS_TOKEN" $base/metrics | grep -q '^http_requests_total{method="GET",route="hello",status="200"} 1$'
+          ! docker compose exec -T app touch /app/x # the root file system is read-only
+          test "$(docker compose exec -T app id -u)" = 10001
+      - name: The log, when something failed
+        if: failure()
+        run: docker compose logs --tail 80
+      - run: docker compose down -v
+        if: always()

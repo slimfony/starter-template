@@ -1,0 +1,49 @@
+{
+    "name": "slimfony/starter-template",
+    "description": "A new service on slimfony/core: FrankenPHP worker mode, health, metrics, Docker.",
+    "type": "project",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.6",
+        "ext-apcu": "*",
+        "ext-mbstring": "*",
+        "slimfony/core": "^2.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {}
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=512M",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "ci": [
+            "@composer validate --strict",
+            "@test",
+            "@stan",
+            "@cs"
+        ],
+        "warmup": "slimfony warmup config/services.php config/routes.php var/cache"
+    }
+}

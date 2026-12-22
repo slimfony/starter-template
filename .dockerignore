@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+vendor
+var
+tests
+docs
+scripts
+.phpunit.cache
+.phpstan.cache
+.php-cs-fixer.cache
+PLAN.md
+*.md
+compose.yaml
