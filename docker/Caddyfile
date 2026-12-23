@@ -16,7 +16,7 @@
 		max_header_size 16KB
 	}
 
-	# warnings and errors only: the application writes its own structured JSON log (request id, route, outcome)
+	# warnings and errors only: the application logs what goes wrong (JSON, with the request id); how many requests there were and how they ended is in the metrics
 	log {
 		output stdout
 		format json

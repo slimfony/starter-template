@@ -176,7 +176,7 @@ A controller that needs other services gets them through its constructor: regist
 2. Uncomment the four `$c->register(...)` lines under "Authentication is off" and `AuthMiddleware::class` in the chain.
 3. Set `JWT_ISSUER` (the `iss` your provider puts into tokens), `JWT_AUDIENCE` (this service's audience) and `JWT_JWKS_URI` (the provider's https JWKS endpoint) in `compose.yaml`.
 
-From then on every route is denied without a valid token (401), also paths that do not exist. A route opts out with `Attributes::PUBLIC => true` in its defaults (the health and metrics routes already do) and demands scopes with `Attributes::SCOPES => ['orders:read']` (403 when one is missing). A controller reads the caller with `Principal::from($request)`. Details: the core's [authentication guide](https://github.com/slimfony/core/blob/main/guide/authentication.md).
+From then on every route is denied without a valid token (401), also paths that do not exist. A route opts out with `Attributes::PUBLIC => true` in its defaults (the health and metrics routes already do) and demands scopes with `Attributes::SCOPES => ['orders:read']` (403 when one is missing). A controller reads the caller with `Principal::from($request)`. The first request with a token waits for the keys of the provider (a few seconds at most); after that they are renewed between requests. Details: the core's [authentication guide](https://github.com/slimfony/core/blob/main/guide/authentication.md).
 
 ## Add a database
 
@@ -258,7 +258,7 @@ Environment variables of the `app` container. `compose.yaml` passes `LOG_LEVEL` 
 ## Production notes
 
 - The image runs as an unprivileged user on a read-only root file system; the compiled container in `var/cache` is written at build time and cannot be changed at run time. Only `/tmp`, `/data` and `/config` (Caddy) need to be writable: `compose.yaml` mounts them as tmpfs, a Kubernetes pod uses `emptyDir` volumes.
-- `/healthz` is the liveness probe: it never touches a dependency. `/readyz` is the readiness probe: it runs the `ReadinessCheck`s. Prometheus scrapes `/metrics` with the token.
+- `/healthz` is the liveness probe: it never touches a dependency. `/readyz` is the readiness probe: it runs the `ReadinessCheck`s. Prometheus scrapes `/metrics` with the token; block that path at the ingress.
 - TLS ends in front of the container (ingress, load balancer); set `TRUSTED_PROXIES` to it and `TRUSTED_HOSTS` to your host names.
 - The core's [guide](https://github.com/slimfony/core/tree/main/guide): [production](https://github.com/slimfony/core/blob/main/guide/production.md), [failure behaviour and restarts](https://github.com/slimfony/core/blob/main/guide/failure-behaviour.md), [sizing](https://github.com/slimfony/core/blob/main/guide/sizing.md), [worker mode pitfalls](https://github.com/slimfony/core/blob/main/guide/worker-mode-pitfalls.md).
 
