@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-23
+
+### Changed
+- Uses slimfony/core 2.0.3: with authentication switched on, every worker accepts a rotated key of the identity provider at once, and the log hides `password => x`.
+
 ## [1.0.1] - 2026-12-23
 
 ### Changed
@@ -20,6 +25,7 @@ The first release: the smallest working service on [slimfony/core](https://githu
 - PHPStan at level max, php-cs-fixer (PER-CS 3.0), strict PHPUnit with an HTTP smoke test and an architecture test, CI and Dependabot.
 - `scripts/rename.php` to make the template your own, and a README that shows how to add a route, authentication and a database.
 
-[Unreleased]: https://github.com/slimfony/starter-template/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/slimfony/starter-template/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/slimfony/starter-template/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/slimfony/starter-template/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/slimfony/starter-template/releases/tag/v1.0.0
