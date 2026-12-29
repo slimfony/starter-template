@@ -4,7 +4,7 @@
 FROM composer:2.11.4 AS composer
 
 # ---- base: FrankenPHP with the extensions and the production php.ini, running as a non-root user
-FROM dunglas/frankenphp:1.14.2-php8.6-trixie AS base
+FROM dunglas/frankenphp:1.14.3-php8.6-trixie AS base
 LABEL org.opencontainers.image.title="slimfony/starter-template"
 # PHP 8.6 images have no PEAR/PECL: APCu (the shared metrics storage) is built from its tagged source, checked against its
 # hash (5.2.0 is the first release for PHP 8.6); the other extensions come from the installer.
